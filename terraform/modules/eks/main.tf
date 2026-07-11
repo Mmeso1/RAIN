@@ -100,6 +100,11 @@ resource "aws_iam_role_policy_attachment" "node_ecr_policy" {
   policy_arn = "arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryReadOnly"
 }
 
+resource "aws_iam_role_policy_attachment" "node_cloudwatch_agent" {
+  role       = aws_iam_role.node.name
+  policy_arn = "arn:aws:iam::aws:policy/CloudWatchAgentServerPolicy"
+}
+
 resource "aws_eks_node_group" "default" {
   cluster_name    = aws_eks_cluster.this.name
   node_group_name = "${local.name_prefix}-default"
@@ -125,6 +130,7 @@ resource "aws_eks_node_group" "default" {
     aws_iam_role_policy_attachment.node_worker_policy,
     aws_iam_role_policy_attachment.node_cni_policy,
     aws_iam_role_policy_attachment.node_ecr_policy,
+    aws_iam_role_policy_attachment.node_cloudwatch_agent,
   ]
 
   lifecycle {
@@ -134,6 +140,25 @@ resource "aws_eks_node_group" "default" {
   tags = {
     Name = "${local.name_prefix}-eks-node-group"
   }
+}
+
+# ---------------------------------------------------------------------------
+# Observability - CloudWatch Container Insights (replaces a self-hosted
+# Prometheus/Grafana stack: it's a single managed EKS add-on instead of a
+# Helm-installed monitoring stack, and it's already the tool used for the
+# alarms in modules/monitoring).
+# ---------------------------------------------------------------------------
+
+resource "aws_eks_addon" "cloudwatch_observability" {
+  cluster_name                = aws_eks_cluster.this.name
+  addon_name                  = "amazon-cloudwatch-observability"
+  resolve_conflicts_on_create = "OVERWRITE"
+  resolve_conflicts_on_update = "OVERWRITE"
+
+  depends_on = [
+    aws_eks_node_group.default,
+    aws_iam_role_policy_attachment.node_cloudwatch_agent,
+  ]
 }
 
 # ---------------------------------------------------------------------------
