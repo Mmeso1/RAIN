@@ -1,0 +1,24 @@
+# Python virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+
+# Environment files
+.env
+
+# Editor settings
+.vscode/
+
+# Terraform local state and variable files
+.terraform/
+*.tfvars
+*.tfvars.json
