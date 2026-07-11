@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: rain-api
+  labels:
+    app: rain-api
+spec:
+  type: ClusterIP
+  selector:
+    app: rain-api
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      protocol: TCP
